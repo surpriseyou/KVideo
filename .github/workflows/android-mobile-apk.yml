@@ -19,6 +19,8 @@ jobs:
   android-mobile-apk:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    env:
+      KVIDEO_USE_CENTRAL_MIRROR: "true"
     defaults:
       run:
         working-directory: android-mobile

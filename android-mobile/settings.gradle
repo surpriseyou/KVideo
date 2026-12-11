@@ -1,14 +1,20 @@
 pluginManagement {
     repositories {
         google()
+        // GitHub-hosted runners can be rate-limited by Maven Central.
+        if (providers.environmentVariable('KVIDEO_USE_CENTRAL_MIRROR').orNull == 'true') {
+            maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+        }
         mavenCentral()
-        gradlePluginPortal()
     }
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
+        if (providers.environmentVariable('KVIDEO_USE_CENTRAL_MIRROR').orNull == 'true') {
+            maven { url = uri('https://maven-central.storage-download.googleapis.com/maven2') }
+        }
         mavenCentral()
     }
 }
