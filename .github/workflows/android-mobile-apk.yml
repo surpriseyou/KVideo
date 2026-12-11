@@ -47,7 +47,10 @@ jobs:
       - name: Check server address and build debug APK
         run: |
           bash ./test-server-address.sh
-          ./gradlew --no-daemon :app:lintDebug :app:assembleDebug
+          if ! ./gradlew --no-daemon :app:lintDebug :app:assembleDebug; then
+            find app/build -name lint-results-debug.txt -exec cat {} + 2>/dev/null || true
+            exit 1
+          fi
 
       - name: Verify signature and checksum
         run: |
