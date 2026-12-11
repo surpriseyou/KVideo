@@ -29,7 +29,8 @@ function subscribeDisplayMode(callback: () => void) {
   return () => media.removeEventListener('change', callback);
 }
 const isStandalone = () => window.matchMedia(standaloneQuery).matches ||
-  (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  (navigator as Navigator & { standalone?: boolean }).standalone === true ||
+  navigator.userAgent.includes(' KVideoAndroid/');
 
 const PwaContext = createContext<{
   promptEvent: InstallPromptEvent | null;
@@ -46,7 +47,7 @@ export function MobilePwaProvider({ children }: { children: ReactNode }) {
   const isTV = useIsTV();
 
   useEffect(() => {
-    if (isTV) return;
+    if (isTV || standalone) return;
     const capture = (event: Event) => {
       // Keep the browser's default behavior on devices where the install card is hidden.
       if (!window.matchMedia('(max-width: 47.999rem)').matches) return;
@@ -63,7 +64,7 @@ export function MobilePwaProvider({ children }: { children: ReactNode }) {
       window.removeEventListener('beforeinstallprompt', capture);
       window.removeEventListener('appinstalled', finish);
     };
-  }, [isTV]);
+  }, [isTV, standalone]);
 
   return (
     <PwaContext.Provider value={{ promptEvent, clearPrompt: () => setPromptEvent(null), online, installed: installed || standalone }}>

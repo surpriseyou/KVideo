@@ -885,6 +885,10 @@ npm start
 7. **功能限制**：托管平台会自动禁用外部媒体代理和 IPTV 流中继；请仅使用允许浏览器直连、允许当前来源访问且具备合法授权的内容源。
 8. **如果你需要完整能力**：直接改用 Docker 或传统 Node.js 自托管，不要在托管平台上强行恢复这些能力。
 
+#### Android 手机 APK
+
+手机端通过独立的 **Android 手机 APK** GitHub Actions 构建，启动后连接你自己的 HTTPS KVideo 服务。见 [安装、构建和真机验收](docs/android-mobile.md)。
+
 #### 选项 4：Android TV APK 构建
 
 项目内置了一个轻量的 Android TV WebView 壳应用，可以将 KVideo 打包成 APK 安装到 Android TV 或机顶盒上。

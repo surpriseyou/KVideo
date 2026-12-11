@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="server_title">KVideo 服务器</string>
+    <string name="server_message">请输入你信任的 KVideo 部署地址，服务器必须支持有效的 HTTPS。</string>
+    <string name="server_hint">https://kvideo.example.com</string>
+    <string name="server_invalid">请输入有效的 HTTPS 地址，不要包含账号、密码或查询参数。</string>
+    <string name="server_connect">连接</string>
+    <string name="server_settings">服务器</string>
+    <string name="page_error">无法打开 KVideo。请检查网络、部署地址和 HTTPS 证书。</string>
+    <string name="retry">重试</string>
+</resources>
