@@ -4,7 +4,6 @@
         <item name="android:windowBackground">#101419</item>
         <item name="android:colorAccent">#57F3C8</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowSoftInputMode">adjustResize</item>
     </style>
 </resources>
