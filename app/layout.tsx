@@ -12,6 +12,7 @@ import { PasswordGate } from "@/components/PasswordGate";
 import { siteConfig } from "@/lib/config/site-config";
 import { AdKeywordsInjector } from "@/components/AdKeywordsInjector";
 import { BackToTop } from "@/components/ui/BackToTop";
+import { MobilePwaProvider } from "@/components/pwa/MobilePwa";
 import { MobileNavigation } from "@/components/layout/MobileNavigation";
 import { ScrollPositionManager } from "@/components/ScrollPositionManager";
 import { LocaleProvider } from "@/components/LocaleProvider";
@@ -99,7 +100,7 @@ export default async function RootLayout({
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <meta name="apple-mobile-web-app-title" content="KVideo" />
-        <link rel="apple-touch-icon" href={siteIconSrc} />
+        <link rel="apple-touch-icon" href={siteIconSrc === "/icon.png" ? "/pwa/apple-touch-icon.png" : siteIconSrc} />
         {/* Theme Color (for browser address bar) */}
         <meta name="theme-color" content="#000000" />
         {/* Mobile viewport */}
@@ -133,10 +134,12 @@ export default async function RootLayout({
                 )}>
                   <AutoSync />
                   <AdKeywordsWrapper />
-                  {children}
-                  <MobileNavigation />
-                  <BackToTop />
-                  <ScrollPositionManager />
+                  <MobilePwaProvider>
+                    {children}
+                    <MobileNavigation />
+                    <BackToTop />
+                    <ScrollPositionManager />
+                  </MobilePwaProvider>
                 </PasswordGate>
               </TVProvider>
               {vercelAnalyticsEnabled ? <Analytics /> : null}

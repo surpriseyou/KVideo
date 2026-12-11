@@ -123,3 +123,52 @@ body:has(.kv-mobile-sheet[open]) { overflow: hidden; }
 @media (max-width: 47.999rem) {
   body:not(.tv-mode) .kv-phone-visible-favorite { opacity: 1; }
 }
+
+.kv-pwa-card { display: none; }
+
+.kv-offline-notice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55rem;
+  padding: max(.6rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .6rem max(1rem, env(safe-area-inset-left));
+  background: var(--surface-color, var(--glass-bg));
+  color: var(--text-color);
+  border-bottom: 1px solid var(--glass-border);
+  font-size: .875rem;
+}
+.kv-offline-notice svg { flex: none; }
+
+@media (max-width: 47.999rem) {
+  .kv-pwa-card {
+    display: grid;
+    gap: .65rem;
+    margin-block: 0 1rem;
+    padding: 1rem;
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-2xl);
+    background: var(--glass-bg);
+    font-size: .875rem;
+  }
+
+  .kv-pwa-card h2 { color: var(--text-color); font-size: 1.1rem; font-weight: 700; }
+  .kv-pwa-card p, .kv-pwa-card ul { color: var(--text-color-secondary); }
+  .kv-pwa-card ul { margin: .5rem 0 0 1.1rem; list-style: disc; }
+  .kv-pwa-card li + li { margin-top: .45rem; }
+  .kv-pwa-card summary { min-height: 2.75rem; align-content: center; cursor: pointer; }
+  .kv-pwa-card button {
+    display: inline-flex;
+    width: fit-content;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: .5rem;
+    padding: .35rem .8rem;
+    color: var(--text-color);
+    background: color-mix(in srgb, var(--accent-color) 17%, var(--bg-color));
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-xl);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .kv-pwa-card button:disabled { opacity: .5; cursor: default; }
+}
