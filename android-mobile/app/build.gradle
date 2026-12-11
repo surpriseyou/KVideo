@@ -5,6 +5,7 @@ plugins {
 android {
     namespace 'io.github.surpriseyou.kvideo'
     compileSdk 36
+    buildToolsVersion "36.0.0"
 
     defaultConfig {
         applicationId 'io.github.surpriseyou.kvideo'
