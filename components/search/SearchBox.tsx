@@ -71,6 +71,7 @@ export function SearchBox({ onSearch, onClear, initialQuery = '', placeholder = 
             <Input
                 ref={inputRef}
                 type="text"
+                enterKeyHint="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onFocus={handleInputFocus}
@@ -98,6 +99,7 @@ export function SearchBox({ onSearch, onClear, initialQuery = '', placeholder = 
                 )}
                 <Button
                     type="submit"
+                    aria-label="搜索"
                     disabled={!query.trim()}
                     variant="primary"
                     className="px-3 sm:px-4 md:px-6"

@@ -5,6 +5,7 @@ import { SearchForm } from '@/components/search/SearchForm';
 import { NoResults } from '@/components/search/NoResults';
 import { PopularFeatures } from '@/components/home/PopularFeatures';
 import { FavoritesSidebar } from '@/components/favorites/FavoritesSidebar';
+import { MobileNavigation } from '@/components/layout/MobileNavigation';
 import { Navbar } from '@/components/layout/Navbar';
 import { SearchResults } from '@/components/home/SearchResults';
 import { useHomePage } from '@/lib/hooks/useHomePage';
@@ -43,7 +44,7 @@ function HomePage() {
       <Navbar onReset={handleReset} />
 
       {/* Search Form - Separate from navbar */}
-      <div className="max-w-7xl mx-auto px-4 mt-6 mb-8 relative" style={{
+      <div id="kvideo-search" className="kv-mobile-search max-w-7xl mx-auto px-4 mt-4 mb-5 sm:mt-6 sm:mb-8 relative" style={{
         transform: 'translate3d(0, 0, 0)',
         zIndex: 1000
       }}>
@@ -86,6 +87,18 @@ function HomePage() {
 
       {/* Favorites Sidebar - Left */}
       <FavoritesSidebar />
+      <MobileNavigation
+        searching={hasSearched}
+        onHome={() => {
+          handleReset();
+          window.scrollTo(0, 0);
+        }}
+        onSearch={() => {
+          const search = document.getElementById('kvideo-search');
+          search?.scrollIntoView({ block: 'start' });
+          search?.querySelector('input')?.focus({ preventScroll: true });
+        }}
+      />
     </div>
   );
 }

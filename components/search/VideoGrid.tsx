@@ -70,10 +70,6 @@ export const VideoGrid = memo(function VideoGrid({
     return () => unsubscribe();
   }, [pathname, searchParams, videos.length]);
 
-  if (videos.length === 0) {
-    return null;
-  }
-
   // Build stable list of videos to probe for resolution
   const videosToProbe = useMemo(() => {
     if (displayMode === 'grouped') {
@@ -130,6 +126,9 @@ export const VideoGrid = memo(function VideoGrid({
 
   // Memoize the click handler
   const handleCardClick = useCallback((e: React.MouseEvent, videoId: string, videoUrl: string) => {
+    // Phone results are direct links so Back can restore the current search.
+    if (!isPremium && window.matchMedia('(max-width: 47.999rem)').matches
+      && !document.body.classList.contains('tv-mode')) return;
     const isMobile = window.innerWidth < 1024;
 
     if (isMobile) {
@@ -140,7 +139,7 @@ export const VideoGrid = memo(function VideoGrid({
         setActiveCardId(videoId);
       }
     }
-  }, [activeCardId]);
+  }, [activeCardId, isPremium]);
 
   // Normal mode items
   const videoItems = useMemo(() => {
@@ -184,6 +183,8 @@ export const VideoGrid = memo(function VideoGrid({
   // Probe resolutions
   const probeList = displayMode === 'grouped' ? groupedProbeList : videosToProbe;
   const { resolutions, isProbing } = useResolutionProbe(probeList);
+
+  if (videos.length === 0) return null;
 
   const totalItems = displayMode === 'grouped' ? groupItems.length : videoItems.length;
 

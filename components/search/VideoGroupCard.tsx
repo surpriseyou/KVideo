@@ -164,7 +164,7 @@ export const VideoGroupCard = memo<VideoGroupCardProps>(({
                         </div>
 
                         {/* Favorite Button - Top Right */}
-                        <div className={`absolute top-2 right-2 z-20 transition-opacity duration-200 ${isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
+                        <div className={`${!isPremium ? 'kv-phone-visible-favorite ' : ''}absolute top-2 right-2 z-20 transition-opacity duration-200 ${isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'}`}>
                             <FavoriteButton
                                 videoId={representative.vod_id}
                                 source={representative.source}

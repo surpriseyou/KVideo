@@ -15,6 +15,7 @@ import { useVideoPlayer } from '@/lib/hooks/useVideoPlayer';
 import { useHistory } from '@/lib/store/history-store';
 import { FavoritesSidebar } from '@/components/favorites/FavoritesSidebar';
 import { FavoriteButton } from '@/components/favorites/FavoriteButton';
+import { MobilePlaybackSheet, usePhonePlaybackLayout } from '@/components/player/MobilePlaybackSheet';
 import { PlayerNavbar } from '@/components/player/PlayerNavbar';
 import { settingsStore } from '@/lib/store/settings-store';
 import { premiumModeSettingsStore } from '@/lib/store/premium-mode-settings';
@@ -35,6 +36,7 @@ const PLAYER_VIEWPORT_MODE_LABELS: Record<PlayerViewportMode, string> = {
 function PlayerContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const phoneLayout = usePhonePlaybackLayout();
   const isPremium = searchParams.get('premium') === '1';
   const { addToHistory } = useHistory(isPremium);
 
@@ -397,6 +399,53 @@ function PlayerContent() {
       ? 'xl:grid-cols-[minmax(0,1.65fr)_minmax(300px,0.72fr)]'
       : 'xl:grid-cols-[minmax(0,1.45fr)_minmax(320px,0.9fr)]';
 
+  const renderEpisodeList = (closePhoneSheet?: () => void) => (
+    <EpisodeList
+      episodes={videoData?.episodes || null}
+      currentEpisode={currentEpisode}
+      isReversed={isReversed}
+      onEpisodeClick={(episode, index) => {
+        closePhoneSheet?.();
+        handleEpisodeClick(episode, index);
+      }}
+      onToggleReverse={handleToggleReverse}
+      sources={groupedSources.length > 0 ? groupedSources : undefined}
+      currentSource={currentSourceId || source || ''}
+      currentResolution={detectedResolution}
+      sourceResolutions={sourceResolutions}
+      sourceSectionCollapsed={isSourceSectionCollapsed}
+      onSourceSectionCollapseChange={setIsSourceSectionCollapsed}
+      episodeSectionCollapsed={isEpisodeSectionCollapsed}
+      onEpisodeSectionCollapseChange={setIsEpisodeSectionCollapsed}
+      onSourceChange={(newSource) => {
+        closePhoneSheet?.();
+        const params = new URLSearchParams();
+        params.set('id', String(newSource.id));
+        params.set('source', newSource.source);
+        params.set('title', title || '');
+        // Preserve current episode index
+        params.set('episode', currentEpisode.toString());
+        // Preserve playback position for seamless source switch
+        if (playerTimeRef.current > 1) {
+          params.set('t', Math.floor(playerTimeRef.current).toString());
+        }
+        // Store all known sources using short gs key
+        const allSources = groupedSources.length > 0 ? groupedSources : [];
+        if (allSources.length > 1) {
+          const newKey = storeGroupedSources(allSources);
+          if (newKey) params.set('gs', newKey);
+        } else if (gsKey) {
+          params.set('gs', gsKey);
+        }
+        if (isPremium) {
+          params.set('premium', '1');
+        }
+        setCurrentSourceId(newSource.source);
+        router.replace(`/player?${params.toString()}`, { scroll: false });
+      }}
+    />
+  );
+
   if (missingRequiredParams) {
     return null;
   }
@@ -406,7 +455,7 @@ function PlayerContent() {
       {/* Glass Navbar */}
       <PlayerNavbar isPremium={isPremium} />
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 pt-2">
+      <main className="kv-player-main max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 pt-2">
         {loading ? (
           <div className="flex flex-col items-center justify-center py-20">
             <div className="animate-spin rounded-full h-16 w-16 border-4 border-[var(--accent-color)] border-t-transparent mb-4"></div>
@@ -445,7 +494,7 @@ function PlayerContent() {
 
           <div className={`grid gap-6 lg:grid-cols-3 lg:items-start ${playerGridClass}`}>
             {/* Video Player Section */}
-            <div className="lg:col-span-2 xl:col-span-1 space-y-6">
+            <div className="min-w-0 lg:col-span-2 xl:col-span-1 space-y-4 sm:space-y-6">
               <div className="sm:mx-0">
                 <VideoPlayer
                   playUrl={playUrl}
@@ -494,10 +543,10 @@ function PlayerContent() {
             </div>
 
             {/* Sidebar with sticky wrapper — top offset matches navbar height for alignment */}
-            <div className="lg:col-span-1">
+            <div className="min-w-0 lg:col-span-1">
               <div className="lg:sticky lg:top-28 space-y-6">
                 {/* Mobile Tabs */}
-                <SegmentedControl
+                {!phoneLayout && <SegmentedControl
                   options={[
                     { label: '选集', value: 'episodes' },
                     { label: '简介', value: 'info' },
@@ -505,10 +554,11 @@ function PlayerContent() {
                   value={activeTab}
                   onChange={setActiveTab}
                   className="lg:hidden mb-4"
-                />
+                />}
 
-                {/* Info Tab Content - Mobile Only */}
-                <div className={activeTab !== 'info' ? 'hidden' : 'block lg:hidden'}>
+                {phoneLayout && <MobilePlaybackSheet>{renderEpisodeList}</MobilePlaybackSheet>}
+                {/* Phones show the description beneath their sheet trigger. */}
+                <div className={!phoneLayout && activeTab !== 'info' ? 'hidden' : 'block lg:hidden'}>
                   <VideoMetadata
                     videoData={videoData}
                     source={source}
@@ -517,48 +567,9 @@ function PlayerContent() {
                 </div>
 
                 {/* Episode List with integrated source selector - Visible if desktop OR active mobile tab */}
-                <div className={activeTab !== 'episodes' ? 'hidden lg:block' : 'block'}>
-                  <EpisodeList
-                    episodes={videoData?.episodes || null}
-                    currentEpisode={currentEpisode}
-                    isReversed={isReversed}
-                    onEpisodeClick={handleEpisodeClick}
-                    onToggleReverse={handleToggleReverse}
-                    sources={groupedSources.length > 0 ? groupedSources : undefined}
-                    currentSource={currentSourceId || source || ''}
-                    currentResolution={detectedResolution}
-                    sourceResolutions={sourceResolutions}
-                    sourceSectionCollapsed={isSourceSectionCollapsed}
-                    onSourceSectionCollapseChange={setIsSourceSectionCollapsed}
-                    episodeSectionCollapsed={isEpisodeSectionCollapsed}
-                    onEpisodeSectionCollapseChange={setIsEpisodeSectionCollapsed}
-                    onSourceChange={(newSource) => {
-                      const params = new URLSearchParams();
-                      params.set('id', String(newSource.id));
-                      params.set('source', newSource.source);
-                      params.set('title', title || '');
-                      // Preserve current episode index
-                      params.set('episode', currentEpisode.toString());
-                      // Preserve playback position for seamless source switch
-                      if (playerTimeRef.current > 1) {
-                        params.set('t', Math.floor(playerTimeRef.current).toString());
-                      }
-                      // Store all known sources using short gs key
-                      const allSources = groupedSources.length > 0 ? groupedSources : [];
-                      if (allSources.length > 1) {
-                        const newKey = storeGroupedSources(allSources);
-                        if (newKey) params.set('gs', newKey);
-                      } else if (gsKey) {
-                        params.set('gs', gsKey);
-                      }
-                      if (isPremium) {
-                        params.set('premium', '1');
-                      }
-                      setCurrentSourceId(newSource.source);
-                      router.replace(`/player?${params.toString()}`, { scroll: false });
-                    }}
-                  />
-                </div>
+                {!phoneLayout && <div className={activeTab !== 'episodes' ? 'hidden lg:block' : 'block'}>
+                  {renderEpisodeList()}
+                </div>}
               </div>
             </div>
           </div>

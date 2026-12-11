@@ -113,17 +113,17 @@ export function useHomePage() {
     const handleSearch = useCallback((searchQuery: string) => {
         if (!searchQuery.trim()) return;
 
-        // Clear scroll position for this search query to ensure we start at the top on a fresh search
-        const scrollKey = `scroll-pos:/?q=${encodeURIComponent(searchQuery)}`;
-        sessionStorage.removeItem(scrollKey);
+        // Match the key used by ScrollPositionManager (including spaces and Unicode).
+        const scrollKey = `scroll-pos:/?${new URLSearchParams({ q: searchQuery })}`;
+        try { sessionStorage.removeItem(scrollKey); } catch { /* storage may be unavailable */ }
 
         // Reset cache load flag for new search
         isInitialCacheLoad.current = false;
 
         setQuery(searchQuery);
         setHasSearched(true);
-        executeSearch(searchQuery);
-    }, [executeSearch]);
+        if (!executeSearch(searchQuery)) onUrlUpdate(searchQuery);
+    }, [executeSearch, onUrlUpdate]);
 
     // Load cached results on mount
     useEffect(() => {
@@ -141,10 +141,11 @@ export function useHomePage() {
                 loadCachedResults(cached.results, cached.availableSources);
                 hasSearchedWithSourcesRef.current = true;
             } else {
-                handleSearch(urlQuery);
+                setHasSearched(true);
+                executeSearch(urlQuery); // Reload without clearing the saved position.
             }
         }
-    }, [searchParams, loadFromCache, loadCachedResults, handleSearch]);
+    }, [searchParams, loadFromCache, loadCachedResults, executeSearch]);
 
 
 
