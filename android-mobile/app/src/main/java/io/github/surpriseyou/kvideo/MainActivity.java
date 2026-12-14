@@ -96,7 +96,7 @@ public final class MainActivity extends Activity {
         // KVideo uses JavaScript and local storage; no native bridge is exposed to any page.
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
-        s.setUserAgentString(s.getUserAgentString() + " KVideoAndroid/0.1");
+        s.setUserAgentString(s.getUserAgentString() + " KVideoAndroid/0.2");
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
