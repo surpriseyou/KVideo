@@ -889,6 +889,10 @@ npm start
 
 手机端通过独立的 **Android 手机 APK** GitHub Actions 构建，启动后可连接同一可信局域网的 HTTP 服务或已有的 HTTPS 服务。iPhone 本地调试可用 Safari 打开同一个局域网地址。见 [安装、构建和局域网调试](docs/android-mobile.md)。
 
+#### iPhone 应用构建
+
+独立 iPhone 壳使用同一套移动网页，支持可信局域网 HTTP。GitHub Actions 默认生成模拟器产物；配置 Apple Ad Hoc 签名后再生成真机 IPA。见 [iPhone 构建与签名](docs/ios-mobile.md)。
+
 #### 选项 4：Android TV APK 构建
 
 项目内置了一个轻量的 Android TV WebView 壳应用，可以将 KVideo 打包成 APK 安装到 Android TV 或机顶盒上。

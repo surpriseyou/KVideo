@@ -1,0 +1,79 @@
+name: iPhone 构建
+
+on:
+  push:
+    branches: [feat/mobile-first-flow, main]
+    paths:
+      - 'ios-mobile/**'
+      - '.github/workflows/ios-mobile-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulator:
+    name: iPhone 模拟器构建
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Validate address policy and build simulator app
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          plutil -lint ios-mobile/KVideoMobile/Info.plist
+          xcrun swiftc ios-mobile/KVideoMobile/ServerAddress.swift ios-mobile/tests/main.swift \
+            -o "$RUNNER_TEMP/kvideo-ios-address-tests"
+          "$RUNNER_TEMP/kvideo-ios-address-tests"
+          xcodebuild -project ios-mobile/KVideoMobile.xcodeproj -scheme KVideoMobile \
+            -configuration Debug -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/kvideo-ios-build" CODE_SIGNING_ALLOWED=NO build
+          mkdir -p "$RUNNER_TEMP/kvideo-ios-simulator"
+          ditto -c -k --keepParent "$RUNNER_TEMP/kvideo-ios-build/Build/Products/Debug-iphonesimulator/KVideoMobile.app" \
+            "$RUNNER_TEMP/kvideo-ios-simulator/KVideo-iOS-Simulator.zip"
+          printf '%s\n' 'iOS Simulator app only. It is not an IPA and cannot be installed on an iPhone.' \
+            > "$RUNNER_TEMP/kvideo-ios-simulator/README.txt"
+
+      - name: Upload simulator app
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kvideo-ios-simulator-${{ github.run_number }}
+          path: ${{ runner.temp }}/kvideo-ios-simulator/*
+          if-no-files-found: error
+          retention-days: 14
+
+  adhoc:
+    name: iPhone 真机 IPA (Ad Hoc)
+    needs: simulator
+    if: ${{ vars.IOS_AD_HOC_SIGNING == 'true' }}
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Archive, sign, export and verify IPA
+        shell: bash
+        env:
+          IOS_CERTIFICATE_P12_BASE64: ${{ secrets.IOS_CERTIFICATE_P12_BASE64 }}
+          IOS_CERTIFICATE_PASSWORD: ${{ secrets.IOS_CERTIFICATE_PASSWORD }}
+          IOS_PROVISIONING_PROFILE_BASE64: ${{ secrets.IOS_PROVISIONING_PROFILE_BASE64 }}
+        run: bash ios-mobile/ci/export-adhoc.sh
+
+      - name: Upload signed IPA
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: kvideo-ios-adhoc-ipa-${{ github.run_number }}
+          path: ${{ runner.temp }}/kvideo-ios-installable/*
+          if-no-files-found: error
+          retention-days: 14
