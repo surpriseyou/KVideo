@@ -11,16 +11,24 @@
 
 在 fork 启用 Actions 后，符合路径过滤的 `feat/mobile-first-flow` 或 `main` 推送会自动构建。手动运行按钮要求工作流已存在于 fork 的默认分支。
 
-## 本地构建
+## Windows 一键打包
 
-安装 JDK 17、Android SDK 平台 36 和 Build Tools 36.0.0，并配置 `ANDROID_HOME`。
+1. 首次准备：安装 JDK 17，在 Android Studio 的 SDK Manager 安装 Android SDK Platform 36 和 Build-Tools 36.0.0。SDK 默认从 `%LOCALAPPDATA%\Android\Sdk` 查找；若装在别处，请设置 `ANDROID_HOME`。
+2. 双击 `android-mobile/build-apk.cmd`。脚本会生成调试 APK、校验签名，并输出到 `android-mobile/dist/KVideo-Android-debug.apk`，同目录有 `SHA256SUMS.txt`。首次下载 Gradle 和依赖需要联网。
+3. 在 PowerShell 或其他自动化中可运行 `.\android-mobile\build-apk.cmd --no-pause`，结束时不等待按键；只有脚本成功结束才使用输出。
+
+这是与 CI 相同用途的调试包，不会启动 KVideo 服务，不会改变 HTTPS 要求，也不保证能覆盖安装使用不同调试签名的 APK。
+
+### 直接使用 Gradle（macOS/Linux）
+
+安装相同 JDK 和 SDK，并设置 `ANDROID_HOME`：
 
 ```bash
 cd android-mobile
 ./gradlew :app:lintDebug :app:assembleDebug
 ```
 
-Windows 使用 `gradlew.bat`。APK 在 `android-mobile/app/build/outputs/apk/debug/app-debug.apk`。
+原始 APK 在 `android-mobile/app/build/outputs/apk/debug/app-debug.apk`。
 
 ## 真机验收
 
